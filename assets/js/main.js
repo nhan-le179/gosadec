@@ -96,7 +96,8 @@ document.addEventListener('DOMContentLoaded', function() {
     // Add active state to current page navigation
     const currentPage = window.location.pathname.split('/').pop() || 'index.html';
     document.querySelectorAll('.nav-link').forEach(link => {
-        if (link.getAttribute('href') === currentPage) {
+        const href = link.getAttribute('href');
+        if (href === currentPage || (currentPage === '' && href === 'index.html')) {
             link.classList.add('active');
             link.style.background = 'rgba(255,255,255,0.2)';
         }
@@ -129,15 +130,75 @@ document.addEventListener('DOMContentLoaded', function() {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
                     const img = entry.target;
-                    img.src = img.dataset.src;
-                    img.classList.remove('lazy');
-                    imageObserver.unobserve(img);
+                    if (img.dataset.src) {
+                        img.src = img.dataset.src;
+                        img.classList.remove('lazy');
+                        imageObserver.unobserve(img);
+                    }
                 }
             });
-        });
-        
+        }, { rootMargin: '50px' });
+
         document.querySelectorAll('img[data-src]').forEach(img => {
             imageObserver.observe(img);
         });
     }
+
+    // Contact Form Enhancement
+    const contactForm = document.querySelector('form');
+    if (contactForm) {
+        contactForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Get form data
+            const formData = {
+                fullName: document.getElementById('fullName')?.value,
+                email: document.getElementById('email')?.value,
+                phone: document.getElementById('phone')?.value,
+                travelDate: document.getElementById('travelDate')?.value,
+                groupSize: document.getElementById('groupSize')?.value,
+                message: document.getElementById('message')?.value
+            };
+
+            // Validate email format
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(formData.email)) {
+                alert('Vui lòng nhập email hợp lệ');
+                return;
+            }
+
+            // Validate phone format (optional but recommended)
+            if (formData.phone) {
+                const phoneRegex = /^[0-9\s\-\+\(\)]{8,}$/;
+                if (!phoneRegex.test(formData.phone)) {
+                    alert('Vui lòng nhập số điện thoại hợp lệ');
+                    return;
+                }
+            }
+
+            // Show success message
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-check me-2"></i>Đã gửi thành công!';
+            submitBtn.classList.add('btn-success');
+            submitBtn.classList.remove('btn-primary-custom');
+
+            // Reset form after 2 seconds
+            setTimeout(() => {
+                this.reset();
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+                submitBtn.classList.remove('btn-success');
+                submitBtn.classList.add('btn-primary-custom');
+            }, 2000);
+
+            // Log form data for demonstration (in real app, would send to backend)
+            console.log('Form submitted:', formData);
+        });
+    }
+
+    // Cache busting for updated assets
+    const version = '1.0.0';
+    console.log(`Sa Đéc Tourism Website v${version}`);
 });
